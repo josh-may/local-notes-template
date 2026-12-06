@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&#8203;</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/styles.css">
+<script src="/assets/text-settings.js"></script>
+<script>
+  window.noteThemeStorageKey = 'local-notes:plain-theme';
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem(window.noteThemeStorageKey) === 'dark' ? 'dark' : 'light';
+  } catch { document.documentElement.dataset.theme = 'light'; }
+</script>
+<script src="/assets/note-document.js" defer></script>
+<script src="/assets/preview-drafts.js" defer></script>
+<script src="/assets/editor-core.js" defer></script>
+<script src="/assets/live-editor.js" defer></script>
+<script src="/assets/app.js" defer></script>
+<script src="/assets/note-resize.js" defer></script>
+<script src="/assets/display-diagnostics.js" defer></script>
+</head>
+<body>
+
+<button id="sidebarEdge" type="button" aria-label="Show notes" aria-controls="notesSidebar" aria-expanded="false"></button>
+<div id="notesApp" class="app-frame">
+
+<div class="layout">
+<aside id="notesSidebar" aria-label="Notes sidebar" inert>
+  <header class="app-header">
+    <h1>local notes</h1>
+    <button id="themeToggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode"><span class="theme-moon">Dark</span><span class="theme-sun">Light</span></button>
+  </header>
+  <label class="text-size-setting" for="textSize">Text size <input id="textSize" type="range" min="16" max="28" step="1" value="21"><output id="textSizeValue" for="textSize">21px</output></label>
+  <div class="sidebar-heading">
+    <h2>Notes <span id="noteCount"></span></h2>
+    <button id="newNote" type="button">New note</button>
+  </div>
+  <nav id="noteList" aria-label="Notes"></nav>
+</aside>
+<main>
+  <span id="saveStatus" role="status" hidden></span>
+  <div class="writing-area"><div id="body"></div><button id="noteResize" type="button" aria-label="Resize note" title="Drag to resize note; arrow keys adjust size"></button></div>
+  <footer class="note-footer"><span id="wordCount">0 words</span></footer>
+</main>
+</div>
+</div>
+</body>
+</html>

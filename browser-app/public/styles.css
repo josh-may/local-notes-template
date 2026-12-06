@@ -1,0 +1,197 @@
+/* Paper layout. Themes change surfaces, never typography. */
+:root {
+  color-scheme: light;
+  --canvas: #eeeeee;
+  --paper: #ffffff;
+  --note-border: #dddddd;
+  --text: #000;
+  --muted: #666;
+  --rule: #ddd;
+  --link: #0000ee;
+  --selected: #b8d4ff;
+  --hover: #f6f7f3;
+  --focus: #658b63;
+  --table-border: #c8c8c8;
+  --table-rule: #e2e2e2;
+  --table-head: #efefef;
+  --table-stripe: #f8f8f8;
+  --note-size: 21px;
+  --note-padding: clamp(22px, 4vw, 56px);
+  --page-top-gap: 32px;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #101014;
+  --paper: #1d1f23;
+  --note-border: #262a31;
+  --text: #d7dae0;
+  --muted: #7f848e;
+  --rule: #262a31;
+  --link: #528bff;
+  --selected: rgba(82, 139, 255, 0.28);
+  --hover: #101014;
+  --focus: #528bff;
+  --table-border: #3d424c;
+  --table-rule: #30343c;
+  --table-head: #2c3038;
+  --table-stripe: #23262b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: var(--canvas); font: 13px Arial, sans-serif; }
+button, input { font: inherit; color: inherit; }
+button, a, input { touch-action: manipulation; }
+button { cursor: pointer; }
+a { color: var(--link); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.app-frame { padding: var(--page-top-gap) 24px 24px; }
+.app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+h1 { font: 16px Arial, sans-serif; margin: 0; }
+.layout { min-height: 0; }
+.layout > main { width: 100%; max-width: calc(65ch + 2 * var(--note-padding) + 2px); font: var(--note-size)/1.6 var(--note-font, Helvetica, Arial, sans-serif); min-height: 0; margin-inline: auto; }
+#sidebarEdge { position: fixed; inset: 0 auto 0 0; z-index: 30; width: 26px; border: 0; padding: 0; background: transparent; }
+#sidebarEdge:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; background: var(--selected); }
+#notesSidebar { position: fixed; inset: 0 auto 0 0; z-index: 40; display: flex; flex-direction: column; width: min(288px, calc(100vw - 28px)); height: 100dvh; padding: 24px 16px; border-right: 1px solid var(--rule); background: var(--paper); transform: translateX(-100%); visibility: hidden; transition: transform 150ms ease, visibility 150ms; }
+.sidebar-open #notesSidebar { transform: translateX(0); visibility: visible; }
+#noteList { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: 3px; margin: 0 -3px; }
+@media (prefers-reduced-motion: reduce) { #notesSidebar { transition: none; } }
+@media (hover: none) { #sidebarEdge { width: 14px; background: var(--rule); } }
+.sidebar-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px; gap: 10px; }
+h2 { font-size: 12px; margin: 0; font-weight: 500; }
+#noteCount { margin-left: 6px; color: var(--muted); font-size: 12px; }
+#themeToggle { flex-shrink: 0; min-height: 30px; padding: 4px 0; border: 0; border-radius: 0; background: transparent; color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+#themeToggle:hover, #newNote:hover { color: var(--muted); }
+#newNote { min-height: 30px; padding: 4px 0; border: 0; background: transparent; text-decoration: underline; text-underline-offset: 2px; }
+input::placeholder { color: var(--muted); }
+.note { text-decoration: none; width: 100%; display: flex; flex-direction: column; text-align: left; border: 0; border-left: 2px solid transparent; border-radius: 0; background: transparent; padding: 8px; margin-bottom: 0; gap: 2px; }
+.note:hover { background: var(--hover); }
+.note[aria-current] { border-left-color: var(--text); }
+.note[aria-current] strong { font-weight: bold; }
+.note strong { color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.note small { color: var(--muted); font-size: 12px; }
+main { display: flex; flex-direction: column; min-width: 0; }
+.writing-area { position: relative; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+/* Use the resized height as the flex basis instead of overriding it with zero. */
+#body { display: flex; flex-direction: column; width: 100%; flex: 1 0 auto; min-height: calc(100dvh - var(--page-top-gap) - 56px); box-shadow: 0 3px 16px rgb(0 0 0 / 2%); resize: none; overflow: auto; border: 1px solid var(--note-border); background: var(--paper); padding: 0; font: var(--note-size)/1.6 var(--note-font, Helvetica, Arial, sans-serif); }
+.empty { padding: 16px; color: var(--muted); font-size: 12px; }
+@media (max-width: 760px) {
+  :root { --note-padding: 22px; --page-top-gap: 32px; }
+  .app-frame { padding: var(--page-top-gap) 14px 16px; }
+}
+
+#themeToggle .theme-sun { display: none; }
+[data-theme="dark"] #themeToggle .theme-moon { display: none; }
+[data-theme="dark"] #themeToggle .theme-sun { display: block; }
+
+/* Reuse the original link editor inside the plain note field. */
+#body .cm-editor { flex: 1; min-height: 0; background: transparent; color: var(--text); }
+#body .cm-editor.cm-focused { outline: none; }
+#body .cm-scroller { font: var(--note-size)/1.6 var(--note-font, Helvetica, Arial, sans-serif); overflow: visible; }
+/* Selection rectangles use the content box edges, so keep horizontal spacing outside it. */
+#body .cm-content { margin-inline: var(--note-padding); padding: var(--note-padding) 0 max(var(--note-padding), 4.8em); min-height: 0; caret-color: var(--text); }
+#body .cm-line { padding: 0; }
+#body .cm-cursor { border-left-color: var(--text); }
+/* Keep selection highlighting out of the text DOM for reliable multi-clicks. */
+#body .cm-selectionBackground { background: var(--selected) !important; }
+#body .ln-link, #body .ln-link-editing { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
+#body .ln-link { cursor: pointer; }
+#body .ln-link-syntax { color: var(--muted); }
+#body .ln-markdown-hidden { display: none; }
+@media (max-width: 760px) { #body { min-height: calc(100dvh - var(--page-top-gap) - 48px); } }
+
+#saveStatus:not([hidden]) { margin-bottom: 12px; font-size: 12px; color: var(--text); }
+
+
+#notesSidebar { --hover: #f3f3f3; }
+[data-theme="dark"] #notesSidebar { --hover: #121212; background: #181a1f; }
+
+#body .ln-image-preview { display: block; max-width: 100%; margin: 8px 0; }
+#body .ln-image-preview img { display: block; max-width: 100%; height: auto; }
+#body .ln-image-fallback { color: var(--muted); }
+
+/* CodeMirror uses the first rendered line's padding for every selection.
+   Keep horizontal padding uniform; transparent borders provide the code inset. */
+#body .ln-code-block { --line-inset: 14px; position: relative; border-inline: var(--line-inset) solid transparent; font-family: 'Courier New', monospace; font-size: 0.9em; }
+/* CodeMirror paints selection at z-index -1. Keep the code surface below it,
+   without creating a stacking context on the line that would cover selection. */
+#body .ln-code-block::before { content: ""; position: absolute; inset: 0 -14px; z-index: -2; background: var(--hover); border-radius: inherit; pointer-events: none; }
+#body .ln-code-block-first { padding-top: 20px; border-top-left-radius: 6px; border-top-right-radius: 6px; }
+/* Keep spacing inside the measured line box so click coordinates stay aligned. */
+#body .ln-code-block-first::before { top: 8px; }
+#body .ln-code-block-last { padding-bottom: 12px; border-radius: 0 0 6px 6px; }
+#body .ln-code-fence { height: 0; line-height: 0; overflow: hidden; }
+
+#notesSidebar > :not(#noteList) { flex-shrink: 0; }
+
+[data-font="mono"] { --note-font: 'Courier New', monospace; }
+[data-font="sans"] { --note-font: Arial, Helvetica, sans-serif; }
+[data-font="serif"] { --note-font: Georgia, 'Times New Roman', serif; }
+:root { --note-font: Helvetica, Arial, sans-serif; }
+[data-font="book"] { --note-font: Palatino, 'Palatino Linotype', 'Book Antiqua', serif; }
+[data-font="rounded"] { --note-font: 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif; }
+
+
+#body .ln-font-sample { font-family: var(--note-font); }
+
+[data-font="helvetica neue"] { --note-font: 'Helvetica Neue', sans-serif; }
+[data-font="avenir"] { --note-font: 'Avenir', sans-serif; }
+[data-font="avenir next"] { --note-font: 'Avenir Next', sans-serif; }
+[data-font="gill sans"] { --note-font: 'Gill Sans', sans-serif; }
+[data-font="optima"] { --note-font: 'Optima', sans-serif; }
+[data-font="verdana"] { --note-font: 'Verdana', sans-serif; }
+[data-font="tahoma"] { --note-font: 'Tahoma', sans-serif; }
+[data-font="trebuchet ms"] { --note-font: 'Trebuchet MS', sans-serif; }
+[data-font="baskerville"] { --note-font: 'Baskerville', serif; }
+[data-font="menlo"] { --note-font: 'Menlo', monospace; }
+
+.note-footer { line-height: 20px; display: flex; align-items: baseline; gap: 12px; margin-top: 10px; color: var(--muted); font-size: 11px; }
+#wordCount { margin-left: auto; font-size: 14px; }
+
+/* Markdown keeps its source structure while showing the document hierarchy. */
+#body .ln-heading { font-weight: 400; line-height: 1.3; }
+#body .ln-heading-1 { font-size: 1.65em; }
+#body .ln-heading-2 { font-size: 1.3em; }
+#body .ln-heading-3 { font-size: 1.12em; }
+#body .ln-strong-emphasis, #body strong, #body b { font-weight: 700; }
+#body .ln-emphasis { font-style: italic; }
+#body .ln-strikethrough { text-decoration: line-through; }
+#body .ln-inline-code { font-family: monospace; font-size: 0.9em; background: var(--hover); border-radius: 3px; }
+/* Borders keep CodeMirror selection and click measurements aligned. */
+#body .ln-list-line { --line-inset: calc(var(--list-inset) + var(--list-marker-width)); border-left: var(--line-inset) solid transparent; }
+#body .ln-list-line + .ln-list-line { padding-top: 0.18em; }
+#body .ln-list-marker, #body .ln-ordered-list-marker { display: inline-block; width: var(--list-marker-width); text-indent: 0; }
+#body .ln-list-marker { position: relative; color: transparent; }
+#body .ln-list-marker::after { content: "•"; position: absolute; left: 0; color: var(--text); }
+
+#body .ln-quote-line {
+  --quote-step: 0.85em;
+  --quote-inset: calc(var(--quote-depth) * var(--quote-step));
+  border-left: calc(var(--quote-inset) + var(--line-inset, 0px)) solid transparent;
+  background: repeating-linear-gradient(to right, var(--table-border) 0 2px, transparent 2px var(--quote-step))
+    left top / var(--quote-inset) 100% no-repeat border-box;
+}
+#body .ln-quote-marker { color: var(--muted); }
+
+#body .ln-table-preview { width: 100%; overflow-x: auto; max-width: 100%; contain: inline-size; padding: 8px 0; }
+#body .ln-table-preview table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--table-border); border-radius: 8px; overflow: hidden; font: inherit; font-size: 0.85em; line-height: 1.45; font-variant-numeric: tabular-nums; }
+#body .ln-table-preview th, #body .ln-table-preview td { border: 0; border-bottom: 1px solid var(--table-rule); padding: 9px 14px; text-align: left; vertical-align: top; min-width: 8ch; max-width: 38ch; overflow-wrap: break-word; word-break: normal; }
+#body .ln-table-preview :is(th, td) + :is(th, td) { border-left: 1px solid var(--table-rule); }
+#body .ln-table-preview th { background: var(--table-head); border-bottom-color: var(--table-border); font-weight: 600; white-space: nowrap; }
+#body .ln-table-preview :where(tbody tr:nth-child(even)) td { background: var(--table-stripe); }
+#body .ln-table-preview tbody tr:last-child td { border-bottom: 0; }
+#body .ln-table-preview a { color: var(--link); }
+#body .ln-table-preview code { font-family: monospace; background: var(--hover); }
+
+#body .ln-table-preview [data-table-cell]:focus { outline: 2px solid var(--link); outline-offset: -2px; }
+
+#body .ln-table-preview.ln-table-selected :is(th, td) { background: var(--selected); }
+#body .cm-editor:has(.ln-table-selected, [data-table-cell]:focus) .cm-cursorLayer { visibility: hidden; }
+
+.text-size-setting { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 12px; }
+.text-size-setting input { min-width: 0; flex: 1; accent-color: var(--text); }
+#textSizeValue { min-width: 32px; text-align: right; }
+
+/* Keep the grip above the editor so pointer drags always reach it. */
+#noteResize { position: absolute; right: 1px; bottom: 1px; z-index: 5; width: 22px; height: 22px; padding: 0; border: 0; background: linear-gradient(135deg, transparent 50%, var(--muted) 50%, var(--muted) 56%, transparent 56%, transparent 68%, var(--muted) 68%, var(--muted) 74%, transparent 74%) bottom 4px right 4px / 12px 12px no-repeat; cursor: nwse-resize; touch-action: none; }
+html.note-resizing, html.note-resizing * { cursor: nwse-resize !important; user-select: none !important; }
+
+#body .ln-table-preview tr.ln-row-selected > :is(td, th) { background: var(--selected); }

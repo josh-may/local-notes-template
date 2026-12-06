@@ -1,0 +1,8 @@
+/node_modules/
+/browser-app/public/live-editor.js
+/browser-app/server.log
+/notes/
+/.local-notes-history/
+.env
+.env.*
+.DS_Store

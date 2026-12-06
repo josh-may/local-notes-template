@@ -1,0 +1,26 @@
+{
+  "name": "local-notes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local-first browser editor for Markdown notes",
+  "scripts": {
+    "build:editor": "node browser-app/build-live-editor.mjs",
+    "test": "node --test --test-concurrency=1",
+    "start": "npm run build:editor && node browser-app/server.js"
+  },
+  "dependencies": {
+    "@codemirror/commands": "^6.10.4",
+    "@codemirror/lang-markdown": "^6.5.1",
+    "@codemirror/language": "^6.12.4",
+    "@codemirror/state": "^6.7.1",
+    "@codemirror/view": "^6.43.7",
+    "@lezer/markdown": "^1.7.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  }
+}
